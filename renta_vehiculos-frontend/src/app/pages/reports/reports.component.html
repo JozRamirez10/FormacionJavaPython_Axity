@@ -1,0 +1,247 @@
+<div class="container pb-5">
+  <h3 class="mb-3">Reportes Operativos</h3>
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger">{{ errorMessage() }}</div>
+  }
+
+  <ul class="nav nav-tabs mb-4">
+    <li class="nav-item">
+      <button
+        class="nav-link"
+        [class.active]="activeTab() === 'rentals'"
+        (click)="selectTab('rentals')"
+      >
+        Rentas realizadas
+      </button>
+    </li>
+    <li class="nav-item">
+      <button
+        class="nav-link"
+        [class.active]="activeTab() === 'active'"
+        (click)="selectTab('active')"
+      >
+        Rentas activas
+      </button>
+    </li>
+    <li class="nav-item">
+      <button
+        class="nav-link"
+        [class.active]="activeTab() === 'availability'"
+        (click)="selectTab('availability')"
+      >
+        Disponibilidad de vehículos
+      </button>
+    </li>
+  </ul>
+
+  @if (loading()) {
+    <div class="text-center py-5 text-muted">Cargando reporte...</div>
+  }
+
+  <!-- Reporte 1: Rentas realizadas -->
+  @if (!loading() && activeTab() === 'rentals' && rentalsReport(); as report) {
+    <div class="card mb-3">
+      <div class="card-body">
+        <form class="row g-2 align-items-end" (ngSubmit)="loadRentalsReport()">
+          <div class="col-md-3">
+            <label class="form-label small mb-1">Desde</label>
+            <input type="date" class="form-control" name="fromDate" [(ngModel)]="fromDate" />
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small mb-1">Hasta</label>
+            <input type="date" class="form-control" name="toDate" [(ngModel)]="toDate" />
+          </div>
+          <div class="col-md-6 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Filtrar</button>
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              (click)="fromDate = ''; toDate = ''; loadRentalsReport()"
+            >
+              Limpiar
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-md-6">
+        <div class="card text-center">
+          <div class="card-body">
+            <div class="text-muted small">Total de rentas</div>
+            <div class="fs-3 fw-bold">{{ report.totalRentals }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card text-center">
+          <div class="card-body">
+            <div class="text-muted small">Ingresos acumulados</div>
+            <div class="fs-3 fw-bold text-success">
+              ${{ report.totalRevenue | number: '1.2-2' }} {{ report.currency }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table table-striped mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>#</th>
+              <th>Cliente</th>
+              <th>Vehículo</th>
+              <th>Empleado</th>
+              <th>Inicio</th>
+              <th>Fin</th>
+              <th>Estatus</th>
+              <th class="text-end">Monto</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of report.rentals; track r.id) {
+              <tr>
+                <td>{{ r.id }}</td>
+                <td>{{ r.clientName }}</td>
+                <td>{{ r.vehiclePlate }} - {{ r.vehicleInfo }}</td>
+                <td>{{ r.employeeName }}</td>
+                <td>{{ r.startDate }}</td>
+                <td>{{ r.endDate }}</td>
+                <td>
+                  <span class="badge" [class]="r.status === 'ACTIVE' ? 'bg-warning text-dark' : 'bg-secondary'">
+                    {{ r.status === 'ACTIVE' ? 'Activa' : 'Completada' }}
+                  </span>
+                </td>
+                <td class="text-end fw-semibold">${{ r.totalAmount | number: '1.2-2' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" class="text-center py-4 text-muted">No hay rentas en este rango.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- Reporte 2: Rentas activas -->
+  @if (!loading() && activeTab() === 'active' && activeRentalsReport(); as report) {
+    <div class="row g-3 mb-3">
+      <div class="col-md-4">
+        <div class="card text-center">
+          <div class="card-body">
+            <div class="text-muted small">Rentas activas en curso</div>
+            <div class="fs-3 fw-bold text-warning-emphasis">{{ report.activeCount }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table table-striped mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>#</th>
+              <th>Cliente</th>
+              <th>Vehículo</th>
+              <th>Fecha inicio</th>
+              <th>Fecha fin esperada</th>
+              <th>Atendido por</th>
+              <th class="text-end">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of report.rentals; track r.id) {
+              <tr>
+                <td>{{ r.id }}</td>
+                <td>{{ r.clientName }}</td>
+                <td>{{ r.vehiclePlate }} - {{ r.vehicleInfo }}</td>
+                <td>{{ r.startDate }}</td>
+                <td>{{ r.endDate }}</td>
+                <td>{{ r.employeeName }}</td>
+                <td class="text-end fw-semibold">${{ r.totalAmount | number: '1.2-2' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="text-center py-4 text-muted">No hay rentas activas actualmente.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- Reporte 3: Disponibilidad de vehículos -->
+  @if (!loading() && activeTab() === 'availability' && availabilityReport(); as report) {
+    <div class="row g-3 mb-3">
+      <div class="col-6 col-md-3">
+        <div class="card text-center">
+          <div class="card-body">
+            <div class="text-muted small">Flotilla total</div>
+            <div class="fs-3 fw-bold">{{ report.totalVehicles }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card text-center border-success">
+          <div class="card-body">
+            <div class="text-muted small">Disponibles</div>
+            <div class="fs-3 fw-bold text-success">{{ report.availableCount }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card text-center border-warning">
+          <div class="card-body">
+            <div class="text-muted small">Rentados</div>
+            <div class="fs-3 fw-bold text-warning-emphasis">{{ report.rentedCount }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card text-center border-danger">
+          <div class="card-body">
+            <div class="text-muted small">No disponibles</div>
+            <div class="fs-3 fw-bold text-danger">{{ report.unavailableCount }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table table-striped mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Placa</th>
+              <th>Vehículo</th>
+              <th>Categoría</th>
+              <th>Tarifa/día</th>
+              <th>Disponibilidad</th>
+              <th>Estado mecánico</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (v of report.vehicles; track v.id) {
+              <tr>
+                <td class="fw-semibold">{{ v.plateNumber }}</td>
+                <td>{{ v.brand }} {{ v.model }} ({{ v.modelYear }})</td>
+                <td>{{ v.categoryName }}</td>
+                <td>${{ v.dailyRate | number: '1.2-2' }}</td>
+                <td>{{ statusLabel(v.status) }}</td>
+                <td>{{ conditionLabel(v.conditionStatus) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>
