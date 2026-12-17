@@ -91,7 +91,18 @@ app.business.max-rental-days=30
 * JDK 21
 * Node.js 22+ (o 24 LTS) y Angular CLI 22
 
-### 1. Levantar PostgreSQL en Docker
+### 1. Descargar el proyecto
+
+Clona el repositorio y entra a la carpeta raíz:
+
+```bash
+git clone https://github.com/JozRamirez10/FormacionJavaPython_Axity.git
+cd FormacionJavaPython_Axity
+```
+
+*(Alternativa: en GitHub puedes descargarlo desde **Code → Download ZIP**, descomprimirlo y abrir una terminal en la carpeta raíz).*
+
+### 2. Levantar PostgreSQL en Docker
 
 Desde la raíz del proyecto, inicia el contenedor de base de datos:
 
@@ -111,7 +122,7 @@ docker ps
 docker exec -it java-python-final-project psql -U postgres -d postgres -c "\dt"
 ```
 
-### 2. Iniciar el Backend (Spring Boot)
+### 3. Iniciar el Backend (Spring Boot)
 
 En una terminal, entra a la carpeta del backend y ejecuta la aplicación:
 
@@ -122,7 +133,7 @@ cd renta_vehiculos-backend
 
 El servicio quedará disponible en `http://localhost:8080`. Al arrancar, ejecutará `schema.sql`, cargará los registros iniciales de `data.sql` y validará las entidades JPA.
 
-### 3. Iniciar el Frontend (Angular)
+### 4. Iniciar el Frontend (Angular)
 
 En otra terminal, entra a la carpeta del frontend, instala las dependencias y levanta el servidor de desarrollo:
 
